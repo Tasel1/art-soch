@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NomadGlow Studio — Неоновые вывески и световой декор | г. Семей</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Montserrat, Inter и Caveat (для рукописного стиля в конструкторе) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slateDeep: '#0D131D',
+            slateCard: '#131B29',
+            crimsonBrand: '#B01C3B',
+            amberBrand: '#D97706',
+            neonPink: '#FF1E8A',
+            neonAmber: '#F59E0B',
+            neonCyan: '#38BDF8',
+          },
+          fontFamily: {
+            display: ['Montserrat', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            script: ['Caveat', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0D131D;
+      color: #F3F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Текстура темной стены для витрины */
+    .wall-texture {
+      background-color: #0B1018;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.04) 0%, transparent 65%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Акриловое стекло (Glassmorphism) */
+    .acrylic-card {
+      background: rgba(19, 27, 41, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .acrylic-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Плавное неоновое свечение */
+    .neon-transition {
+      transition: filter 0.25s ease, opacity 0.25s ease, text-shadow 0.25s ease, color 0.25s ease;
+    }
+
+    /* Стилизация ползунка диммера */
+    input[type="range"].dimmer-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+    input[type="range"].dimmer-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #F59E0B;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+      border: 2px solid #FFFFFF;
+    }
+  </style>
+</head>
+<body class="selection:bg-neonPink selection:text-white">
+
+  <!-- Всплывающее уведомление (Toast) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="acrylic-card border-neonAmber/50 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-neonAmber animate-pulse"></span>
+      <span id="toast-message" class="text-sm font-medium text-white">Готово</span>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения заявки -->
+  <div id="order-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeOrderModal()">
+    <div class="acrylic-card max-w-md w-full rounded-3xl p-7 text-center shadow-2xl border border-white/15" onclick="event.stopPropagation()">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 class="font-display text-2xl font-extrabold text-white mb-2">Заявка принята!</h3>
+      <p id="modal-summary" class="text-sm text-gray-300 leading-relaxed mb-6">
+        Нурали и Акрам свяжутся с вами в ближайшее время и подготовят бесплатный макет за 24 часа.
+      </p>
+      <button onclick="closeOrderModal()" class="w-full py-3 rounded-xl bg-crimsonBrand hover:bg-rose-700 text-white font-bold text-sm transition">
+        Отлично, жду звонка
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. STICKY NAVBAR -->
+  <header class="sticky top-0 z-40 bg-slateDeep/85 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Логотип -->
+      <a href="#hero" class="flex items-center gap-3 group shrink-0">
+        <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-crimsonBrand/60 transition">
+          <svg width="30" height="30" viewBox="0 0 110 110" aria-label="Логотип NomadGlow Studio">
+            <rect x="14" y="14" width="82" height="82" rx="24" fill="#FFFFFF" stroke="#B01C3B" stroke-width="10"></rect>
+            <path d="M35 60 C35 42, 55 42, 55 60 C55 78, 75 78, 75 60" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round"></path>
+            <circle cx="55" cy="32" r="7" fill="#D97706"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white leading-none">NOMADGLOW STUDIO</div>
+          <div class="text-[11px] font-medium text-amber-400 tracking-wide mt-1">Свет с характером</div>
+        </div>
+      </a>
+
+      <!-- Навигация (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-gray-300">
+        <a href="#catalog" class="hover:text-white transition">Каталог</a>
+        <a href="#configurator" class="hover:text-white transition">Конструктор</a>
+        <a href="#technology" class="hover:text-white transition">Технология</a>
+        <a href="#process" class="hover:text-white transition">Как заказать</a>
+        <a href="#contacts" class="hover:text-white transition">Контакты</a>
+      </nav>
+
+      <!-- CTA кнопка и мобильное меню -->
+      <div class="flex items-center gap-3">
+        <a href="#order" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-crimsonBrand hover:bg-rose-700 text-white text-sm font-bold shadow-lg shadow-crimsonBrand/25 transition">
+          <i class="fa-solid fa-bolt text-amber-300 text-xs"></i>
+          <span>Заказать вывеску</span>
+        </a>
+        <button onclick="toggleMobileMenu()" class="lg:hidden w-11 h-11 rounded-xl bg-white/5 border border-white/10 text-gray-200 flex items-center justify-center" aria-label="Открыть меню">
+          <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобильное меню -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-slateDeep px-4 py-4 space-y-2">
+      <a href="#catalog" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium text-gray-200">Каталог</a>
+      <a href="#configurator" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium text-gray-200">Конструктор</a>
+      <a href="#technology" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium text-gray-200">Технология</a>
+      <a href="#process" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium text-gray-200">Как заказать</a>
+      <a href="#contacts" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl hover:bg-white/5 text-sm font-medium text-gray-200">Контакты</a>
+      <a href="#order" onclick="toggleMobileMenu()" class="block text-center px-4 py-3 rounded-xl bg-crimsonBrand text-white font-bold text-sm mt-2">Заказать вывеску</a>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION -->
+  <section id="hero" class="relative pt-12 pb-16 lg:pt-20 lg:pb-24 overflow-hidden">
+    <!-- Фоновые световые пятна -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-crimsonBrand/20 blur-[120px] pointer-events-none"></div>
+    <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-neonCyan/10 blur-[130px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Левая колонка: Текст и CTA -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-amber-400">
+          <span class="w-2 h-2 rounded-full bg-neonPink animate-pulse"></span>
+          <span>г. Семей • Производство за 3–5 дней</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-black text-white leading-[1.1] tracking-tight">
+          Свет с характером для вашего пространства
+        </h1>
+
+        <p class="text-base sm:text-lg text-gray-300 leading-relaxed max-w-xl">
+          Создаем кастомные неоновые вывески и световой декор из безопасного <strong class="text-white">LED Neon Flex 12V</strong> и прозрачного акрила с ЧПУ-фрезеровкой пазов — идеально аккуратно и без следов клея.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="#configurator" class="px-6 py-3.5 rounded-2xl bg-crimsonBrand hover:bg-rose-700 text-white font-bold text-sm sm:text-base shadow-xl shadow-crimsonBrand/30 transition flex items-center gap-2">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Собрать в конструкторе</span>
+          </a>
+          <a href="#catalog" class="px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm sm:text-base transition">
+            Смотреть каталог
+          </a>
+        </div>
+
+        <!-- Ключевые показатели -->
+        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+          <div>
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-white">от 38 000 ₸</div>
+            <div class="text-xs text-gray-400 mt-0.5">средний чек</div>
+          </div>
+          <div>
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-amber-400">12 мес.</div>
+            <div class="text-xs text-gray-400 mt-0.5">гарантия</div>
+          </div>
+          <div>
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-neonCyan">24 часа</div>
+            <div class="text-xs text-gray-400 mt-0.5">бесплатный макет</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая колонка: Интерактивная витрина с диммером -->
+      <div class="lg:col-span-6">
+        <div class="acrylic-card rounded-3xl p-5 sm:p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-gray-400">Живой тест свечения 12V</span>
+            <span id="hero-brightness-label" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-amber-300">Яркость: 100%</span>
+          </div>
+
+          <!-- Темная стена с логотипом -->
+          <div class="wall-texture relative rounded-2xl border border-white/10 h-72 sm:h-80 flex flex-col items-center justify-center overflow-hidden p-6">
+            <div id="hero-ambient" class="absolute w-64 h-64 rounded-full blur-3xl opacity-35 transition-all duration-300" style="background-color: #FF1E8A;"></div>
+
+            <div id="hero-neon-box" class="neon-transition relative z-10 flex flex-col items-center" style="filter: drop-shadow(0 0 20px rgba(255, 30, 138, 0.85));">
+              <svg width="112" height="112" viewBox="0 0 110 110">
+                <rect id="hero-logo-frame" x="14" y="14" width="82" height="82" rx="24" fill="rgba(13, 19, 29, 0.85)" stroke="#FF1E8A" stroke-width="9"></rect>
+                <path d="M35 60 C35 42, 55 42, 55 60 C55 78, 75 78, 75 60" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+                <circle cx="55" cy="32" r="7" fill="#D97706"></circle>
+              </svg>
+              <div class="font-display font-black text-xl tracking-[0.2em] text-white mt-4">NOMADGLOW</div>
+            </div>
+          </div>
+
+          <!-- Панель управления диммером и цветом -->
+          <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-semibold text-gray-400 mr-1">Цвет:</span>
+              <button onclick="setHeroColor('#FF1E8A', 'rgba(255, 30, 138, 0.85)', this)" class="hero-color-btn w-7 h-7 rounded-full bg-neonPink ring-2 ring-white transition hover:scale-110" title="Hot Pink"></button>
+              <button onclick="setHeroColor('#F59E0B', 'rgba(245, 158, 11, 0.85)', this)" class="hero-color-btn w-7 h-7 rounded-full bg-neonAmber transition hover:scale-110" title="Amber"></button>
+              <button onclick="setHeroColor('#38BDF8', 'rgba(56, 189, 248, 0.85)', this)" class="hero-color-btn w-7 h-7 rounded-full bg-neonCyan transition hover:scale-110" title="Cyan"></button>
+              <button onclick="setHeroColor('#B01C3B', 'rgba(176, 28, 59, 0.9)', this)" class="hero-color-btn w-7 h-7 rounded-full bg-crimsonBrand transition hover:scale-110" title="Crimson"></button>
+              <button onclick="setHeroColor('#FFF5E1', 'rgba(255, 245, 225, 0.85)', this)" class="hero-color-btn w-7 h-7 rounded-full bg-amber-50 transition hover:scale-110" title="Warm White"></button>
+            </div>
+
+            <div class="flex items-center gap-3 flex-1 sm:max-w-[220px]">
+              <i class="fa-regular fa-lightbulb text-gray-400 text-xs"></i>
+              <input type="range" min="10" max="100" value="100" oninput="updateHeroDimmer(this.value)" class="dimmer-range w-full" aria-label="Регулятор яркости">
+              <i class="fa-solid fa-lightbulb text-amber-400 text-sm"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INTERACTIVE CUSTOM SIGN CONFIGURATOR -->
+  <section id="configurator" class="py-16 lg:py-24 border-t border-white/5 bg-slateCard/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-neonPink">Онлайн-калькулятор</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-2">Собери свою вывеску</h2>
+        <p class="text-sm sm:text-base text-gray-400 mt-3">
+          Введите текст, выберите шрифт, цвет неона и размер — мы сразу рассчитаем стоимость изделия.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Левая панель: Настройки -->
+        <div class="lg:col-span-5 acrylic-card rounded-3xl p-6 sm:p-7 space-y-5">
+          <!-- Текст вывески -->
+          <div>
+            <label for="cfg-text" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Текст вывески</label>
+            <input id="cfg-text" type="text" value="NOMAD" maxlength="18" oninput="updateConfigurator()" placeholder="Например: COFFEE" class="w-full px-4 py-3 rounded-xl bg-slateDeep border border-white/15 text-white font-semibold focus:outline-none focus:border-neonPink transition">
+          </div>
+
+          <!-- Стиль шрифта -->
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Стиль шрифта</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setCfgFont('geometry', this)" class="cfg-font-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-crimsonBrand text-white transition">Геометрия</button>
+              <button type="button" onclick="setCfgFont('script', this)" class="cfg-font-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">Рукописный</button>
+              <button type="button" onclick="setCfgFont('minimal', this)" class="cfg-font-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">Минимализм</button>
+            </div>
+          </div>
+
+          <!-- Цвет неона -->
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Цвет свечения</span>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="setCfgColor('Hot Pink', '#FF1E8A', this)" class="cfg-color-btn px-3 py-2 rounded-xl bg-white/10 border border-neonPink text-xs font-semibold text-white flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-neonPink"></span> Hot Pink
+              </button>
+              <button type="button" onclick="setCfgColor('Янтарный', '#F59E0B', this)" class="cfg-color-btn px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-gray-300 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-neonAmber"></span> Янтарный
+              </button>
+              <button type="button" onclick="setCfgColor('Синий неон', '#38BDF8', this)" class="cfg-color-btn px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-gray-300 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-neonCyan"></span> Синий неон
+              </button>
+              <button type="button" onclick="setCfgColor('Теплый белый', '#FFF5E1', this)" class="cfg-color-btn px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-gray-300 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-amber-50"></span> Теплый белый
+              </button>
+              <button type="button" onclick="setCfgColor('Бордовый', '#B01C3B', this)" class="cfg-color-btn px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-gray-300 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-crimsonBrand"></span> Бордовый
+              </button>
+            </div>
+          </div>
+
+          <!-- Размер -->
+          <div>
+            <label for="cfg-size" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Размер основы</label>
+            <select id="cfg-size" onchange="updateConfigurator()" class="w-full px-4 py-3 rounded-xl bg-slateDeep border border-white/15 text-white text-sm font-semibold focus:outline-none focus:border-neonPink">
+              <option value="28000" data-label="40×40 см">40×40 см — 28 000 ₸</option>
+              <option value="38000" data-label="50×50 см" selected>50×50 см — 38 000 ₸</option>
+              <option value="52000" data-label="70×50 см">70×50 см — 52 000 ₸</option>
+              <option value="74000" data-label="100×60 см">100×60 см — 74 000 ₸</option>
+            </select>
+          </div>
+
+          <!-- Диммер -->
+          <label class="flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+            <span class="text-sm font-medium text-gray-200">Включить диммер (+0 ₸, в базе)</span>
+            <input id="cfg-dimmer" type="checkbox" checked onchange="updateConfigurator()" class="w-5 h-5 accent-crimsonBrand rounded cursor-pointer">
+          </label>
+        </div>
+
+        <!-- Правая панель: Живой предпросмотр и цена -->
+        <div class="lg:col-span-7 flex flex-col justify-between acrylic-card rounded-3xl p-6 sm:p-7">
+          <div class="wall-texture relative rounded-2xl border border-white/10 flex-grow min-h-[280px] flex items-center justify-center p-6 overflow-hidden">
+            <div id="cfg-glow-bg" class="absolute w-72 h-36 rounded-full blur-3xl opacity-30 transition-all duration-300" style="background-color: #FF1E8A;"></div>
+            <!-- Акриловая подложка -->
+            <div class="relative z-10 px-8 py-6 rounded-2xl border border-white/20 bg-white/[0.03] backdrop-blur-xs shadow-2xl">
+              <div id="cfg-preview-text" class="neon-transition font-display font-black text-4xl sm:text-6xl tracking-wider text-white text-center break-all" style="text-shadow: 0 0 12px #FF1E8A, 0 0 28px #FF1E8A;">
+                NOMAD
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-white/10">
+            <div>
+              <div class="text-xs text-gray-400">Расчетная стоимость (с блоком 12V):</div>
+              <div id="cfg-price" class="font-display text-3xl font-black text-white mt-0.5">38 000 ₸</div>
+            </div>
+            <button type="button" onclick="applyConfiguratorToOrder()" class="px-6 py-3.5 rounded-2xl bg-amberBrand hover:bg-amber-500 text-slateDeep font-extrabold text-sm transition shadow-lg flex items-center justify-center gap-2">
+              <span>Оформить заявку с этими параметрами</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CATALOG SECTION -->
+  <section id="catalog" class="py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Готовые и кастомные решения</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-2">Популярные модели</h2>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterCatalog('all', this)" class="cat-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-crimsonBrand text-white transition">Все</button>
+          <button onclick="filterCatalog('room', this)" class="cat-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">Для комнаты</button>
+          <button onclick="filterCatalog('b2b', this)" class="cat-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">Для бизнеса (B2B)</button>
+          <button onclick="filterCatalog('gift', this)" class="cat-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">Подарки</button>
+          <button onclick="filterCatalog('ethno', this)" class="cat-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/5 text-gray-300 hover:bg-white/10 transition">Этно-серия</button>
+        </div>
+      </div>
+
+      <!-- Сетка карточек -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Карточка 1 -->
+        <div class="catalog-card acrylic-card rounded-3xl p-5 flex flex-col justify-between transition" data-category="ethno">
+          <div>
+            <div class="wall-texture rounded-2xl h-48 flex items-center justify-center mb-4 border border-white/5">
+              <svg width="110" height="110" viewBox="0 0 110 110" style="filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.85));">
+                <polygon points="55,14 96,55 55,96 14,55" fill="none" stroke="#F59E0B" stroke-width="5"></polygon>
+                <path d="M55 28 C68 28, 68 45, 55 55 C42 65, 42 82, 55 82" fill="none" stroke="#FFF5E1" stroke-width="4.5" stroke-linecap="round"></path>
+                <circle cx="55" cy="55" r="5" fill="#FF1E8A"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Этно-серия • 50×50 см</span>
+            <h3 class="font-display text-lg font-bold text-white mt-1">Этно-орнамент «Степь»</h3>
+          </div>
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
+            <span class="font-display text-xl font-extrabold text-white">42 000 ₸</span>
+            <button onclick="selectCatalogItem('Этно-орнамент «Степь» (50×50 см) — 42 000 ₸')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-crimsonBrand text-white text-xs font-bold transition">Выбрать</button>
+          </div>
+        </div>
+
+        <!-- Карточка 2 -->
+        <div class="catalog-card acrylic-card rounded-3xl p-5 flex flex-col justify-between transition" data-category="room">
+          <div>
+            <div class="wall-texture rounded-2xl h-48 flex items-center justify-center mb-4 border border-white/5">
+              <svg width="100" height="100" viewBox="0 0 110 110" style="filter: drop-shadow(0 0 12px rgba(176, 28, 59, 0.9));">
+                <rect x="14" y="14" width="82" height="82" rx="24" fill="none" stroke="#FF1E8A" stroke-width="8"></rect>
+                <path d="M35 60 C35 42, 55 42, 55 60 C55 78, 75 78, 75 60" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"></path>
+                <circle cx="55" cy="32" r="6" fill="#F59E0B"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-neonPink">Для комнаты • 45×45 см</span>
+            <h3 class="font-display text-lg font-bold text-white mt-1">Неоновая волна NomadGlow</h3>
+          </div>
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
+            <span class="font-display text-xl font-extrabold text-white">34 000 ₸</span>
+            <button onclick="selectCatalogItem('Неоновая волна NomadGlow (45×45 см) — 34 000 ₸')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-crimsonBrand text-white text-xs font-bold transition">Выбрать</button>
+          </div>
+        </div>
+
+        <!-- Карточка 3 -->
+        <div class="catalog-card acrylic-card rounded-3xl p-5 flex flex-col justify-between transition" data-category="b2b">
+          <div>
+            <div class="wall-texture rounded-2xl h-48 flex items-center justify-center mb-4 border border-white/5">
+              <svg width="110" height="110" viewBox="0 0 110 110" style="filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.8));">
+                <path d="M28 48 H74 V68 C74 80, 64 88, 51 88 C38 88, 28 80, 28 68 Z" fill="none" stroke="#F59E0B" stroke-width="5"></path>
+                <path d="M74 52 H84 C90 52, 90 68, 84 68 H74" fill="none" stroke="#F59E0B" stroke-width="5"></path>
+                <path d="M40 34 C40 26, 46 26, 46 18 M55 34 C55 26, 61 26, 61 18" fill="none" stroke="#FFF5E1" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Для бизнеса (B2B) • 90×60 см</span>
+            <h3 class="font-display text-lg font-bold text-white mt-1">Кофейная чашка для B2B</h3>
+          </div>
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
+            <span class="font-display text-xl font-extrabold text-white">120 000 ₸</span>
+            <button onclick="selectCatalogItem('Кофейная чашка для B2B (90×60 см) — 120 000 ₸')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-crimsonBrand text-white text-xs font-bold transition">Выбрать</button>
+          </div>
+        </div>
+
+        <!-- Карточка 4 -->
+        <div class="catalog-card acrylic-card rounded-3xl p-5 flex flex-col justify-between transition" data-category="room">
+          <div>
+            <div class="wall-texture rounded-2xl h-48 flex items-center justify-center mb-4 border border-white/5">
+              <svg width="115" height="110" viewBox="0 0 120 100" style="filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85));">
+                <rect x="16" y="28" width="88" height="44" rx="22" fill="none" stroke="#38BDF8" stroke-width="5"></rect>
+                <path d="M36 42 V58 M28 50 H44" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"></path>
+                <circle cx="80" cy="44" r="4" fill="#FF1E8A"></circle>
+                <circle cx="88" cy="54" r="4" fill="#F59E0B"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-neonCyan">Для комнаты • 55×35 см</span>
+            <h3 class="font-display text-lg font-bold text-white mt-1">Геймерский контур для сетапа</h3>
+          </div>
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
+            <span class="font-display text-xl font-extrabold text-white">38 000 ₸</span>
+            <button onclick="selectCatalogItem('Геймерский контур для сетапа (55×35 см) — 38 000 ₸')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-crimsonBrand text-white text-xs font-bold transition">Выбрать</button>
+          </div>
+        </div>
+
+        <!-- Карточка 5 -->
+        <div class="catalog-card acrylic-card rounded-3xl p-5 flex flex-col justify-between transition" data-category="gift">
+          <div>
+            <div class="wall-texture rounded-2xl h-48 flex items-center justify-center mb-4 border border-white/5">
+              <div class="font-script text-5xl text-white" style="text-shadow: 0 0 14px #FF1E8A, 0 0 28px #FF1E8A;">Свет</div>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-neonPink">Подарки • 40×25 см</span>
+            <h3 class="font-display text-lg font-bold text-white mt-1">Минималистичная надпись «Свет»</h3>
+          </div>
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
+            <span class="font-display text-xl font-extrabold text-white">26 000 ₸</span>
+            <button onclick="selectCatalogItem('Минималистичная надпись «Свет» (40×25 см) — 26 000 ₸')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-crimsonBrand text-white text-xs font-bold transition">Выбрать</button>
+          </div>
+        </div>
+
+        <!-- Карточка 6 -->
+        <div class="catalog-card acrylic-card rounded-3xl p-5 flex flex-col justify-between transition" data-category="gift">
+          <div>
+            <div class="wall-texture rounded-2xl h-48 flex items-center justify-center mb-4 border border-white/5">
+              <svg width="100" height="100" viewBox="0 0 110 110" style="filter: drop-shadow(0 0 12px rgba(255, 245, 225, 0.75));">
+                <circle cx="55" cy="44" r="22" fill="none" stroke="#FFF5E1" stroke-width="4.5"></circle>
+                <path d="M26 92 C26 72, 84 72, 84 92" fill="none" stroke="#FF1E8A" stroke-width="4.5" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Подарки • 50×60 см</span>
+            <h3 class="font-display text-lg font-bold text-white mt-1">Линейный портрет</h3>
+          </div>
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
+            <span class="font-display text-xl font-extrabold text-white">48 000 ₸</span>
+            <button onclick="selectCatalogItem('Линейный портрет (50×60 см) — 48 000 ₸')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-crimsonBrand text-white text-xs font-bold transition">Выбрать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. TECHNOLOGY & QUALITY -->
+  <section id="technology" class="py-16 lg:py-24 border-t border-white/5 bg-slateCard/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-neonCyan">Инженерный подход</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-2">Почему нас выбирают</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="acrylic-card rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-crimsonBrand/20 text-neonPink flex items-center justify-center text-xl">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">ЧПУ-фрезеровка пазов</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Неон укладывается внутрь акрила — без желтых пятен и потеков клея даже при выключенном свете.
+          </p>
+        </div>
+
+        <div class="acrylic-card rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-amberBrand/20 text-neonAmber flex items-center justify-center text-xl">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">Безопасные 12V и тихий блок</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Запас мощности +25%: электроника не греется, не гудит и безопасна для жилых комнат.
+          </p>
+        </div>
+
+        <div class="acrylic-card rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-neonCyan/15 text-neonCyan flex items-center justify-center text-xl">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">Диммер в комплекте</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Регулировка яркости от 10% до 100% под настроение и время суток уже включена в базу.
+          </p>
+        </div>
+
+        <div class="acrylic-card rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">Надежная упаковка и гарантия</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            3 слоя защиты при доставке по Казахстану и официальная гарантия 12 месяцев.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PROCESS & FOUNDERS -->
+  <section id="process" class="py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Прозрачный процесс</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-2">От идеи до стены за 4 шага</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div class="acrylic-card rounded-3xl p-6 relative">
+          <span class="font-display text-4xl font-black text-white/10 absolute top-4 right-5">01</span>
+          <h3 class="font-display text-base font-bold text-white mb-2">Заявка и фото стены</h3>
+          <p class="text-sm text-gray-400">Вы присылаете идею или фото интерьера, где будет висеть вывеска.</p>
+        </div>
+        <div class="acrylic-card rounded-3xl p-6 relative">
+          <span class="font-display text-4xl font-black text-white/10 absolute top-4 right-5">02</span>
+          <h3 class="font-display text-base font-bold text-white mb-2">Визуализация за 24 ч</h3>
+          <p class="text-sm text-gray-400">Бесплатно готовим макет и накладываем его на вашу стену.</p>
+        </div>
+        <div class="acrylic-card rounded-3xl p-6 relative">
+          <span class="font-display text-4xl font-black text-white/10 absolute top-4 right-5">03</span>
+          <h3 class="font-display text-base font-bold text-white mb-2">Фрезеровка и пайка</h3>
+          <p class="text-sm text-gray-400">Изготавливаем изделие на станке ЧПУ за 3–5 рабочих дней.</p>
+        </div>
+        <div class="acrylic-card rounded-3xl p-6 relative">
+          <span class="font-display text-4xl font-black text-white/10 absolute top-4 right-5">04</span>
+          <h3 class="font-display text-base font-bold text-white mb-2">Тест 2 часа и доставка</h3>
+          <p class="text-sm text-gray-400">Проверяем блок питания и отправляем в трехслойном коробе.</p>
+        </div>
+      </div>
+
+      <!-- Карточка основателей -->
+      <div class="acrylic-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border-crimsonBrand/30">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-crimsonBrand/20 border border-crimsonBrand/40 flex items-center justify-center text-amber-400 text-2xl shrink-0">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-neonPink">Команда проекта</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mt-0.5">
+              Основатели стартапа: Нурали (Сборка и технологии) &amp; Акрам (Дизайн и заказы), 10 класс, г. Семей
+            </h3>
+          </div>
+        </div>
+        <a href="#order" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-bold shrink-0 transition">
+          Обсудить проект
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ORDER SECTION -->
+  <section id="order" class="py-16 lg:py-24 border-t border-white/5 bg-slateCard/40">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="acrylic-card rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-neonPink">Бесплатный макет за 24 часа</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">Оформить заявку</h2>
+          <p class="text-sm text-gray-400 mt-2">Оставьте контакты — мы свяжемся с вами в WhatsApp или по телефону.</p>
+        </div>
+
+        <form id="order-form" onsubmit="submitOrder(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="order-name" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Ваше имя *</label>
+              <input id="order-name" type="text" required placeholder="Например: Данияр" class="w-full px-4 py-3 rounded-xl bg-slateDeep border border-white/15 text-white text-sm focus:outline-none focus:border-neonPink">
+            </div>
+            <div>
+              <label for="order-phone" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Телефон / WhatsApp *</label>
+              <input id="order-phone" type="tel" required placeholder="+7 (700) 000-00-00" class="w-full px-4 py-3 rounded-xl bg-slateDeep border border-white/15 text-white text-sm focus:outline-none focus:border-neonPink">
+            </div>
+          </div>
+
+          <div>
+            <label for="order-details" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Выбранные параметры / Комментарий</label>
+            <textarea id="order-details" rows="3" placeholder="Опишите идею, размер или вставьте параметры из конструктора..." class="w-full px-4 py-3 rounded-xl bg-slateDeep border border-white/15 text-white text-sm focus:outline-none focus:border-neonPink"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-4 rounded-2xl bg-crimsonBrand hover:bg-rose-700 text-white font-extrabold text-base shadow-xl shadow-crimsonBrand/30 transition">
+            Отправить заявку
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contacts" class="border-t border-white/10 bg-slateDeep py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div class="space-y-2">
+        <div class="font-display font-extrabold text-lg text-white">NOMADGLOW STUDIO</div>
+        <p class="text-sm text-gray-400">г. Семей, Республика Казахстан</p>
+        <p class="text-xs text-gray-500">Кастомные неоновые вывески и световой декор 12V</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2 text-sm text-gray-300">
+        <div><strong class="text-white">Нурали:</strong> +7 (707) 123-45-67</div>
+        <div><strong class="text-white">Акрам:</strong> +7 (705) 987-65-43</div>
+        <div><strong class="text-white">Instagram / TikTok:</strong> @nomadglow.studio</div>
+        <div><strong class="text-white">E-mail:</strong> info@nomadglow.kz</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- МОБИЛЬНОЕ МЕНЮ ---
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const icon = document.getElementById('mobile-menu-icon');
+      menu.classList.toggle('hidden');
+      icon.classList.toggle('fa-bars');
+      icon.classList.toggle('fa-xmark');
+    }
+
+    // --- HERO ДИММЕР И ЦВЕТ ---
+    let heroGlowRgba = 'rgba(255, 30, 138, 0.85)';
+    let heroBrightness = 100;
+
+    function setHeroColor(hex, rgba, btn) {
+      heroGlowRgba = rgba;
+      document.getElementById('hero-logo-frame').setAttribute('stroke', hex);
+      document.getElementById('hero-ambient').style.backgroundColor = hex;
+      document.querySelectorAll('.hero-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+      btn.classList.add('ring-2', 'ring-white');
+      updateHeroDimmer(heroBrightness);
+    }
+
+    function updateHeroDimmer(val) {
+      heroBrightness = val;
+      document.getElementById('hero-brightness-label').textContent = 'Яркость: ' + val + '%';
+      const box = document.getElementById('hero-neon-box');
+      const ambient = document.getElementById('hero-ambient');
+      const ratio = val / 100;
+      const blur = Math.round(24 * ratio);
+      box.style.opacity = 0.35 + 0.65 * ratio;
+      box.style.filter = `drop-shadow(0 0 ${blur}px ${heroGlowRgba})`;
+      ambient.style.opacity = 0.08 + 0.32 * ratio;
+    }
+
+    // --- КОНСТРУКТОР ВЫВЕСКИ ---
+    let cfgState = {
+      font: 'geometry',
+      colorName: 'Hot Pink',
+      colorHex: '#FF1E8A'
+    };
+
+    function setCfgFont(fontType, btn) {
+      cfgState.font = fontType;
+      document.querySelectorAll('.cfg-font-btn').forEach(b => {
+        b.classList.remove('bg-crimsonBrand', 'text-white');
+        b.classList.add('bg-white/5', 'text-gray-300');
+      });
+      btn.classList.remove('bg-white/5', 'text-gray-300');
+      btn.classList.add('bg-crimsonBrand', 'text-white');
+      updateConfigurator();
+    }
+
+    function setCfgColor(name, hex, btn) {
+      cfgState.colorName = name;
+      cfgState.colorHex = hex;
+      document.querySelectorAll('.cfg-color-btn').forEach(b => {
+        b.classList.remove('bg-white/10', 'text-white');
+        b.classList.add('bg-white/5', 'text-gray-300');
+        b.style.borderColor = 'rgba(255,255,255,0.1)';
+      });
+      btn.classList.remove('bg-white/5', 'text-gray-300');
+      btn.classList.add('bg-white/10', 'text-white');
+      btn.style.borderColor = hex;
+      updateConfigurator();
+    }
+
+    function updateConfigurator() {
+      const textVal = document.getElementById('cfg-text').value.trim() || 'NOMAD';
+      const preview = document.getElementById('cfg-preview-text');
+      const glowBg = document.getElementById('cfg-glow-bg');
+      const sizeSelect = document.getElementById('cfg-size');
+      const priceEl = document.getElementById('cfg-price');
+
+      preview.textContent = textVal;
+      preview.style.textShadow = `0 0 12px ${cfgState.colorHex}, 0 0 28px ${cfgState.colorHex}`;
+      glowBg.style.backgroundColor = cfgState.colorHex;
+
+      // Применение стиля шрифта
+      preview.classList.remove('font-display', 'font-script', 'font-sans', 'font-black', 'font-normal', 'tracking-wider', 'tracking-[0.25em]');
+      if (cfgState.font === 'geometry') {
+        preview.classList.add('font-display', 'font-black', 'tracking-wider');
+      } else if (cfgState.font === 'script') {
+        preview.classList.add('font-script', 'font-normal');
+      } else {
+        preview.classList.add('font-sans', 'font-normal', 'tracking-[0.25em]');
+      }
+
+      const price = Number(sizeSelect.value);
+      priceEl.textContent = price.toLocaleString('ru-RU') + ' ₸';
+    }
+
+    function applyConfiguratorToOrder() {
+      const textVal = document.getElementById('cfg-text').value.trim() || 'NOMAD';
+      const sizeSelect = document.getElementById('cfg-size');
+      const sizeLabel = sizeSelect.options[sizeSelect.selectedIndex].dataset.label;
+      const price = Number(sizeSelect.value).toLocaleString('ru-RU') + ' ₸';
+      const dimmer = document.getElementById('cfg-dimmer').checked ? 'с диммером' : 'без диммера';
+      const fontMap = { geometry: 'Геометрия', script: 'Рукописный', minimal: 'Минимализм' };
+
+      const summary = `Заказ из конструктора: текст «${textVal}», шрифт: ${fontMap[cfgState.font]}, цвет: ${cfgState.colorName}, размер: ${sizeLabel}, ${dimmer}. Расчетная цена: ${price}.`;
+      document.getElementById('order-details').value = summary;
+      document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+      showToast('Параметры перенесены в форму заявки');
+    }
+
+    // --- ФИЛЬТРАЦИЯ КАТАЛОГА ---
+    function filterCatalog(category, btn) {
+      document.querySelectorAll('.cat-filter-btn').forEach(b => {
+        b.classList.remove('bg-crimsonBrand', 'text-white');
+        b.classList.add('bg-white/5', 'text-gray-300');
+      });
+      btn.classList.remove('bg-white/5', 'text-gray-300');
+      btn.classList.add('bg-crimsonBrand', 'text-white');
+
+      document.querySelectorAll('.catalog-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function selectCatalogItem(itemText) {
+      document.getElementById('order-details').value = 'Выбрана модель из каталога: ' + itemText;
+      document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+      showToast('Модель добавлена в заявку');
+    }
+
+    // --- ОТПРАВКА ФОРМЫ ---
+    function submitOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('order-name').value.trim();
+      const phone = document.getElementById('order-phone').value.trim();
+      if (!name || !phone) {
+        showToast('Пожалуйста, заполните имя и телефон');
+        return;
+      }
+      document.getElementById('modal-summary').textContent = `${name}, спасибо за заявку! Нурали и Акрам свяжутся с вами по номеру ${phone} и подготовят бесплатный макет за 24 часа.`;
+      const modal = document.getElementById('order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('order-form').reset();
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('order-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // --- TOAST ---
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
